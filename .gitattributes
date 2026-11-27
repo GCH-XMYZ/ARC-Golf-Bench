@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.sh text eol=lf
+
+# These files are compared by SHA-256 with the server source package.
+Start_test/** -text
+cgbench/judge_rules.py -text
+cgbench/judge_worker.py -text

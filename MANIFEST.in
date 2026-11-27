@@ -1,0 +1,23 @@
+# Include the Start_test data directory (all task files, generators, configs)
+graft Start_test
+include NOTICE
+recursive-include LICENSES *.txt
+
+# Exclude runtime artifacts
+global-exclude *.pyc
+global-exclude __pycache__
+global-exclude .DS_Store
+global-exclude Thumbs.db
+
+# Never ship per-run / generated state
+prune Start_test/.prompts
+prune Start_test/tasks
+prune Start_test/extra/tasks
+prune cgbench_outputs
+prune cgbench_outputs_extra
+
+# Repository-only diagnostics, analysis and evidence are not runtime files.
+prune tools
+prune analysis
+prune tests
+prune artifacts

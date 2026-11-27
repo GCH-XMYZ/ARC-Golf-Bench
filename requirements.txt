@@ -1,0 +1,9 @@
+# Host-side harness dependencies.  The thin bridge proxy
+# (cgbench/bridge_proxy.py) is first-party code (aiohttp server + httpx
+# forwarding).  Everything here is version-pinned for reproducible
+# evaluation environments — the container's own deps are pinned in
+# Dockerfile.agent.
+aiohttp==3.13.3
+httpx==0.28.1
+openpyxl==3.1.5
+numpy==2.2.6

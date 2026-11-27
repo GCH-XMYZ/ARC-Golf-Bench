@@ -1,0 +1,28 @@
+Code Golf Benchmark 2.2.0
+=========================
+
+Third-party components and data attribution.
+
+Start_test/common.py
+--------------------
+ARC-GEN shared utility functions (all_pixels / apply_gravity / bounce /
+choice / connected / conway_sprite / ...), Copyright 2025 Google LLC,
+licensed under the Apache License, Version 2.0 (see the file's own
+header).  The repository's overall license (MIT, see pyproject.toml)
+does not cover this file; the Apache-2.0 header terms apply to it.
+
+Task generators (Start_test/generator and Start_test/extra/generator)
+------------------------------------------------------------------
+Derived from ARC-GEN, Copyright 2025 Google LLC. The individual source
+headers and the Apache License, Version 2.0 apply. A copy of the
+license is in LICENSES/Apache-2.0.txt.
+Upstream: https://github.com/google/ARC-GEN
+
+Task data and mapping
+---------------------
+Original ARC-AGI-1 training tasks: https://github.com/fchollet/ARC-AGI
+2025 Google Code Golf Championship dataset:
+https://www.kaggle.com/competitions/google-code-golf-2025/data
+Task files downloaded from the competition are installed locally.
+The source task numbering is recorded as arc_task_id in both manifests.
+See docs/task_data.md and docs/extra_selection.md for details.

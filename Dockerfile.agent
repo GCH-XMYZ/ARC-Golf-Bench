@@ -1,0 +1,152 @@
+# Code Golf Agent Docker Image
+# =============================
+# Builds an image with all tools needed by the agent to solve Code Golf tasks:
+#   - Node.js 22 + two Agent CLIs (claude-code, codex)
+#   - Python 3.11
+#   - bash, git, curl, ca-certificates
+#   - Ready for custom agents via --agent custom --agent-cmd YOUR_BINARY
+#     (bake your own binary into the image, e.g. COPY examples/minimal_agent.py
+#     /usr/local/bin/minimal-agent)
+#
+# Repro: every dependency below is version-pinned (base image, Node,
+# pip and npm packages).  An unpinned build silently changes the
+# evaluation environment on any upstream release.
+#
+# Usage (official sources, default):
+#   docker build -f Dockerfile.agent -t code-golf-agent:latest .
+#
+# Building in a network-restricted environment (e.g. a server in China):
+# every external source is an overridable build argument — the official
+# sources are the defaults, and restricted networks override as needed
+# (apt/pip can use aliyun or tuna, node/npm use npmmirror).  Example
+# verified reachable:
+#   docker build -f Dockerfile.agent -t code-golf-agent:latest \
+#     --build-arg APT_MIRROR=mirrors.tuna.tsinghua.edu.cn \
+#     --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+#     --build-arg NODE_TARBALL_URL=https://registry.npmmirror.com/-/binary/node/v22.23.2/node-v22.23.2-linux-x64.tar.xz \
+#     --build-arg NPM_REGISTRY=https://registry.npmmirror.com/ \
+#     .
+# Note: pulling the base image python:3.11.9-slim-bookworm is the Docker
+# daemon's job via registry-mirrors (daemon.json) and does not go through
+# this file — if daemon.json points at a mirror site that has shut down it
+# reports "no such host" (see docs/linux_server_guide.md §5); when no mirror
+# is available, docker pull on a machine with internet access and then
+# save/load it onto the server (when an image of that name already exists
+# locally, build no longer pulls it).
+
+# ── Base image (used for FROM only; override when a mirror prefix is
+#    needed, e.g. --build-arg
+#    BASE_IMAGE=some-registry/library/python:3.11.9-slim-bookworm) ──
+ARG BASE_IMAGE=python:3.11.9-slim-bookworm
+FROM ${BASE_IMAGE}
+
+# ── Network mirror ARGs (must be re-declared after FROM to be usable
+#    inside RUN) ─────────────────────────────────────────────────────────
+# apt: replace deb.debian.org's mirror host (Debian 12 sources use the
+#   deb822 format /etc/apt/sources.list.d/debian.sources, the classic
+#   /etc/apt/sources.list is handled too; only the host name is replaced,
+#   the /debian and /debian-security paths stay unchanged).
+#   In China: mirrors.aliyun.com / mirrors.tuna.tsinghua.edu.cn
+ARG APT_MIRROR=deb.debian.org
+# pip index: in China e.g. https://mirrors.aliyun.com/pypi/simple/ or
+#   https://pypi.tuna.tsinghua.edu.cn/simple
+ARG PIP_INDEX_URL=https://pypi.org/simple
+# Node.js binary tarball (official dist or any layout-compatible mirror:
+#   registry.npmmirror.com/-/binary/node/vX.Y.Z/node-vX.Y.Z-linux-x64.tar.xz)
+ARG NODE_TARBALL_URL=https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz
+# npm registry: in China e.g. https://registry.npmmirror.com/
+ARG NPM_REGISTRY=https://registry.npmjs.org
+
+# ── Install system dependencies ─────────────────────────────────────────
+# iptables: egress firewall (bridge-only whitelist, see README "Egress
+#   Firewall").  After container start the harness injects the rules: only
+#   traffic to the host bridge + DNS (udp/tcp 53, the agent CLI needs
+#   hostname resolution at startup) + established connections are allowed;
+#   all other egress (curl etc.) is DROPped.  iptables lives in the
+#   container netns and does not affect the host.
+# xz-utils: needed to unpack the Node binary tarball (.tar.xz).
+RUN if [ -f /etc/apt/sources.list ] && grep -q deb.debian.org /etc/apt/sources.list; then \
+        sed -i "s#deb.debian.org#${APT_MIRROR}#g" /etc/apt/sources.list; fi \
+    && if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+        sed -i "s#deb.debian.org#${APT_MIRROR}#g" \
+            /etc/apt/sources.list.d/debian.sources; fi \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        curl \
+        gnupg \
+        ca-certificates \
+        bash \
+        git \
+        iptables \
+        xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── Install Node.js 22 ──────────────────────────────────────────────────
+# Binary tarball approach (avoids the nodesource apt repository — that
+# source is unreachable from China and has no official mirror; the tarball
+# can use a layout-compatible npmmirror mirror, see ARG NODE_TARBALL_URL).
+# Version pinned: v22.23.2 (the latest 22 LTS; claude-code/codex need ≥20).
+RUN curl -fsSL -o /tmp/node.tar.xz "${NODE_TARBALL_URL}" \
+    && mkdir -p /usr/local/lib/nodejs \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local/lib/nodejs \
+        --strip-components=1 \
+    && rm -f /tmp/node.tar.xz
+ENV PATH=/usr/local/lib/nodejs/bin:${PATH}
+RUN node --version && npm --version
+
+# ── Install Python dependencies ─────────────────────────────────────────
+# numpy is NOT required by verify.py (pure stdlib) — kept pinned as a
+# convenience for generators that may import it in the future.
+RUN pip install --no-cache-dir --index-url "${PIP_INDEX_URL}" \
+    numpy==1.26.4
+
+# ── Install the Agent CLIs ──────────────────────────────────────────────
+# Built-in CLIs (all npm packages, install in seconds).  Custom agents
+# are brought by the user: COPY the binary into the image and use
+# --agent custom --agent-cmd YOUR_BINARY.
+
+# Anthropic Claude Code (Anthropic Messages API → Bridge)
+RUN npm install -g --registry="${NPM_REGISTRY}" \
+        @anthropic-ai/claude-code@2.1.250 \
+    && claude --version
+
+# OpenAI Codex CLI (OpenAI Responses API → Bridge)
+RUN npm install -g --registry="${NPM_REGISTRY}" \
+        @openai/codex@0.150.1 \
+    && codex --version
+
+# ── Symlink the CLIs into /usr/local/bin ────────────────────────────────
+# Debian's /etc/profile resets PATH to root's default (without
+# /usr/local/lib/nodejs/bin) for login shells (bash -l) — the ENV PATH
+# only applies to non-login shells.  After symlinking, node, npm, npx,
+# claude and codex all resolve in any shell form (verified in practice).
+RUN ln -sf /usr/local/lib/nodejs/bin/* /usr/local/bin/
+
+# ── Custom-agent reference example ──────────────────────────────────────
+# The shipped minimal custom agent is pre-installed so the documented
+# `--agent custom --agent-cmd minimal-agent` flow works out of the box.
+COPY examples/minimal_agent.py /usr/local/bin/minimal-agent
+RUN sed -i 's/\r$//' /usr/local/bin/minimal-agent && chmod +x /usr/local/bin/minimal-agent
+
+# ── Workspace ──────────────────────────────────────────────────────────
+# /workspace is where task files are mounted (read-only) and where the
+# agent writes output (workdir/).  The mount points are:
+#   /workspace/common.py   (ro) — shared utilities
+#   /workspace/verify.py   (ro) — verification script
+#   /workspace/Prompt.md   (ro) — task instructions
+#   /workspace/gen.py      (ro) — task generator
+#   /workspace/data.json   (ro) — task data
+#   /workspace/workdir/    (rw) — agent writes code here (container dir)
+WORKDIR /workspace
+
+# Pre-create the writable workdir (mounted files overlay correctly on Linux)
+RUN mkdir -p /workspace/workdir
+
+# ── Environment variables for bridge mode ──────────────────────────────
+# These are injected by the bridge runner at container start time.
+# Setting defaults here documents what the agent expects.
+ENV IS_SANDBOX=1
+ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+ENV PYTHONUNBUFFERED=1
+
+ENTRYPOINT ["/bin/bash"]

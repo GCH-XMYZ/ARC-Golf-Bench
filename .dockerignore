@@ -1,0 +1,52 @@
+# Python bytecode / caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+
+# Benchmark run artifacts
+cgbench_outputs*
+TestCCDS*/
+artifacts/
+analysis/
+tools/
+tests/
+
+# VCS / editor noise
+.git
+.gitignore
+.vscode
+.idea
+
+# ── Local claude-code config (.claude/settings.json contains a real API key) ──
+# The Dockerfile does not COPY it, but it must not appear in the build context
+# (it is kept on the daemon side).
+.claude/
+.codex/
+.aws/
+.venv/
+.env
+.env.*
+*.pem
+*.key
+Result*/
+audit/
+
+# ── Start_test data (mounted at run time straight from the host via a volume,
+# not needed for building the image) ──
+# The task data files (~262 arc-gen examples each) would bloat the build
+# context by tens of MB.
+Start_test/tasks/
+Start_test/generator/
+Start_test/code_golf_selected.jsonl
+Start_test/extra/
+# Immutable copies installed by --prompt (runtime artifacts, must not enter the
+# build context)
+Start_test/.prompts/
+
+# Local judge and candidate scratch
+.cgbm-worker-*/
+.cgbm-candidates-*/
+worker_outputs/
+worker_runs/
+worker_outputs.sqlite*
+.envrc

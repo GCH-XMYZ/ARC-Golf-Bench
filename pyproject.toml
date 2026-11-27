@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta:__legacy__"
+
+[project]
+name = "code-golf-benchmark"
+version = "2.2.0"
+description = "Code Golf Benchmark — a thin bridge proxy for evaluating agentic coding capabilities on ARC-AGI tasks"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Anonymous Authors"}]
+keywords = [
+    "benchmark",
+    "code-golf",
+    "agent",
+    "llm",
+    "evaluation",
+    "arc-agi",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# The thin bridge proxy is first-party code, so these are the host-side
+# dependencies.
+dependencies = [
+    "aiohttp",
+    "httpx",
+    "openpyxl",
+    "numpy",
+]
+
+[project.scripts]
+code-golf-bench = "cgbench.main:main"
+
+# NOTE: no [project.urls] section yet — this project has no public
+# repository; add the real links when it ships.
+
+[tool.setuptools]
+# NOTE: "run" is deliberately NOT packaged as a top-level py-module — the
+# package's run.py stays a source-tree entry point, and an installed `run`
+# module would collide with user projects.  Installed users get the
+# `code-golf-bench` console script instead.
+packages = [
+    "cgbench",
+]
