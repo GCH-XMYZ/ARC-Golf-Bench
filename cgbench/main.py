@@ -1,4 +1,4 @@
-"""Orchestration entry for the Code Golf benchmark runner.
+"""Orchestration entry for the ARC-Golf Bench runner.
 
 ``python run.py`` → ``cgbench.main.main``.  Mirrors the original
 monolithic ``main()`` call order exactly (patch order, dry-run behavior,

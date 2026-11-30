@@ -13,7 +13,7 @@ from .environments import parse_memory_limit
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Code Golf Benchmark — Agent Bridge Runner",
+        description="ARC-Golf Bench — Agent Bridge Runner",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

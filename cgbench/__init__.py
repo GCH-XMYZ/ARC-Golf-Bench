@@ -1,4 +1,4 @@
-"""Code Golf Benchmark — Agent Bridge Runner (modular package).
+"""ARC-Golf Bench — Agent Bridge Runner (modular package).
 
 Package split of the former monolithic run.py:
 

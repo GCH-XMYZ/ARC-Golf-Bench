@@ -1,10 +1,10 @@
-# GolfBench
+# ARC-Golf Bench
 
 [English](README.md)
 
-GolfBench（Code Golf Benchmark）评测编码 Agent 在给定时间和输出 token 预算内，能把正确的 Python 解写到多短。Agent 为 ARC 矩阵变换题编写 `p(grid)` 函数，独立判题器逐例核对输出。通过判题的解按源码的 UTF-8 字节数计量，字节数越小越好。
+ARC-Golf Bench 评测编码 Agent 在给定时间和输出 token 预算内，能把正确的 Python 解写到多短。Agent 为 ARC 矩阵变换题编写 `p(grid)` 函数，独立判题器逐例核对输出。通过判题的解按源码的 UTF-8 字节数计量，字节数越小越好。
 
-以下说明适用于 GolfBench **2.2.0**。
+以下说明适用于 ARC-Golf Bench **2.2.0**。
 
 ## 运行要求
 
@@ -28,11 +28,11 @@ docker build -f Dockerfile.agent -t code-golf-agent:latest .
 **公开仓库和发布附件不包含题目 JSON。** Google Code Golf Championship 的竞赛规则第 2.4(b)(1) 节限制向非参赛方分发竞赛数据。仓库提供任务清单、生成器和 SHA-256 校验值。数据由使用者从 Kaggle 下载，再导入本地副本。[Kaggle 竞赛规则](https://www.kaggle.com/competitions/google-code-golf-2025/rules)
 
 1. 登录 Kaggle，打开 [Google Code Golf Championship 数据页](https://www.kaggle.com/competitions/google-code-golf-2025/data)并下载完整数据压缩包。如果 Kaggle 提示接受竞赛规则，请按页面提示操作。
-2. 将压缩包解压到仓库外，例如 `../golfbench-data/`。找到**直接包含**原始 `taskNNN.json` 文件的目录。保留下载文件的原始文件名和内容。
+2. 将压缩包解压到仓库外，例如 `../arc-golf-data/`。找到**直接包含**原始 `taskNNN.json` 文件的目录。保留下载文件的原始文件名和内容。
 3. 在仓库根目录运行下列命令。若 JSON 位于解压后的子目录，把 `--source` 改为那个子目录。
 
    ```bash
-   python -m tools.install_task_data --source ../golfbench-data --original-numbering
+   python -m tools.install_task_data --source ../arc-golf-data --original-numbering
    ```
 
 导入器按清单映射原始题号，校验 `base` 和 `extra` 的全部 **120 份** JSON 后再复制。成功时会显示 `Verified 120 task files`，其中 `base` 的 96 份文件位于 `Start_test/tasks/`。下文的全量命令仅运行这 96 道 base 题。若已有完整的 2.2.0 任务数据，可按[数据导入指南](docs/task_data.md)从本地导入。
@@ -62,7 +62,7 @@ export CG_API_KEY
 ```bash
 python run.py --dataset base --all --timeout 28800 \
   --agent codex --model MODEL_ID --api-url RESPONSES_BASE_URL \
-  --output-dir ../golfbench-runs/base96-codex
+  --output-dir ../arc-golf-runs/base96-codex
 ```
 
 **Claude Code + Messages**
@@ -70,11 +70,11 @@ python run.py --dataset base --all --timeout 28800 \
 ```bash
 python run.py --dataset base --all --timeout 28800 \
   --agent claude-code --model MODEL_ID --api-url MESSAGES_BASE_URL \
-  --output-dir ../golfbench-runs/base96-claude
+  --output-dir ../arc-golf-runs/base96-claude
 ```
 
 其余参数见 `python run.py --help`，判题和预算口径见[评测方法](docs/evaluation.md)。
 
 ## 许可
 
-GolfBench 自有代码采用 [MIT 许可](LICENSE)。ARC-GEN 派生代码的许可和第三方来源见 [NOTICE](NOTICE)。
+ARC-Golf Bench 自有代码采用 [MIT 许可](LICENSE)。ARC-GEN 派生代码的许可和第三方来源见 [NOTICE](NOTICE)。

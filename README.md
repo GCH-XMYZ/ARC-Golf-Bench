@@ -1,10 +1,10 @@
-# GolfBench
+# ARC-Golf Bench
 
 [中文](README.zh-CN.md)
 
-GolfBench (Code Golf Benchmark) measures how short a correct Python solution a coding agent can produce within a time and output-token budget. The agent writes a `p(grid)` function for an ARC grid transformation task. An independent judge checks the output on each test case. Correct solutions are measured in UTF-8 source bytes, with smaller solutions scoring better.
+ARC-Golf Bench measures how short a correct Python solution a coding agent can produce within a time and output-token budget. The agent writes a `p(grid)` function for an ARC grid transformation task. An independent judge checks the output on each test case. Correct solutions are measured in UTF-8 source bytes, with smaller solutions scoring better.
 
-These instructions apply to GolfBench **2.2.0**.
+These instructions apply to ARC-Golf Bench **2.2.0**.
 
 ## Requirements
 
@@ -28,11 +28,11 @@ The [base task manifest](Start_test/code_golf_selected.jsonl) maps all 96 tasks.
 **The public repository and release assets omit the task JSON files.** Section 2.4(b)(1) of the Google Code Golf Championship rules restricts distributing competition data to nonparticipants. The repository provides task manifests, generators, and SHA-256 checksums. Each user downloads the data from Kaggle and imports it into their local checkout. [Kaggle competition rules](https://www.kaggle.com/competitions/google-code-golf-2025/rules)
 
 1. Sign in to Kaggle, open the [Google Code Golf Championship data page](https://www.kaggle.com/competitions/google-code-golf-2025/data), and download the full data archive. Follow the on-screen instructions if Kaggle asks you to accept the competition rules.
-2. Extract the archive outside the repository, for example into `../golfbench-data/`. Locate the directory that **directly contains** the original `taskNNN.json` files. Keep the downloaded filenames and file contents intact.
+2. Extract the archive outside the repository, for example into `../arc-golf-data/`. Locate the directory that **directly contains** the original `taskNNN.json` files. Keep the downloaded filenames and file contents intact.
 3. From the repository root, run the command below. If the files are in a nested directory after extraction, point `--source` to that directory.
 
    ```bash
-   python -m tools.install_task_data --source ../golfbench-data --original-numbering
+   python -m tools.install_task_data --source ../arc-golf-data --original-numbering
    ```
 
 The importer maps the original task IDs to the benchmark IDs and verifies all **120 JSON files** for `base` and `extra` before copying them. On success it prints `Verified 120 task files`. The 96 `base` files go into `Start_test/tasks/`. The full run below selects those 96 tasks. If you already have the complete 2.2.0 task data, see the [local import instructions](docs/task_data.md).
@@ -62,7 +62,7 @@ Choose one of the following commands for your client and replace the model ID an
 ```bash
 python run.py --dataset base --all --timeout 28800 \
   --agent codex --model MODEL_ID --api-url RESPONSES_BASE_URL \
-  --output-dir ../golfbench-runs/base96-codex
+  --output-dir ../arc-golf-runs/base96-codex
 ```
 
 **Claude Code + Messages**
@@ -70,11 +70,11 @@ python run.py --dataset base --all --timeout 28800 \
 ```bash
 python run.py --dataset base --all --timeout 28800 \
   --agent claude-code --model MODEL_ID --api-url MESSAGES_BASE_URL \
-  --output-dir ../golfbench-runs/base96-claude
+  --output-dir ../arc-golf-runs/base96-claude
 ```
 
 Run `python run.py --help` for the full list of options. See the [evaluation method](docs/evaluation.md) for judging and budget details.
 
 ## License
 
-Original GolfBench code is licensed under the [MIT License](LICENSE). See [NOTICE](NOTICE) for the license and attribution of code derived from ARC-GEN and for other third-party sources.
+Original ARC-Golf Bench code is licensed under the [MIT License](LICENSE). See [NOTICE](NOTICE) for the license and attribution of code derived from ARC-GEN and for other third-party sources.

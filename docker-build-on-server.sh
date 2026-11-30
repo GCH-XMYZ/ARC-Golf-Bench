@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Code Golf Benchmark 2.2.0 — one-shot agent-image build for a Linux server
+# ARC-Golf Bench 2.2.0 — one-shot agent-image build for a Linux server
 # ==========================================================================
 # Solves the two classes of problem on restricted networks (e.g. a server in
 # China), entirely on the server, with no cross-machine shipping:

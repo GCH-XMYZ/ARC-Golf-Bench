@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta:__legacy__"
 [project]
 name = "code-golf-benchmark"
 version = "2.2.0"
-description = "Code Golf Benchmark — a thin bridge proxy for evaluating agentic coding capabilities on ARC-AGI tasks"
+description = "ARC-Golf Bench evaluates coding agents on writing short, correct Python solutions to ARC grid tasks."
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "Anonymous Authors"}]
@@ -40,8 +40,8 @@ dependencies = [
 [project.scripts]
 code-golf-bench = "cgbench.main:main"
 
-# NOTE: no [project.urls] section yet — this project has no public
-# repository; add the real links when it ships.
+[project.urls]
+Repository = "https://github.com/GCH-XMYZ/ARC-Golf-Bench"
 
 [tool.setuptools]
 # NOTE: "run" is deliberately NOT packaged as a top-level py-module — the

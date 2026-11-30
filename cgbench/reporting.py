@@ -45,7 +45,7 @@ def print_header(framework: str, model_name: str, api_url: str,
                  sample_interval: int = 0, repeat: int = 1) -> None:
     """Print the run configuration header."""
     print("=" * 70)
-    print("  Code Golf Benchmark — Agent Bridge Runner")
+    print("  ARC-Golf Bench — Agent Bridge Runner")
     print(f"  Start:       {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("  Mode:        docker")
     print(f"  Agent:       {framework}")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Code Golf Benchmark — Agent Bridge Runner 2.2.0.
+ARC-Golf Bench — Agent Bridge Runner 2.2.0.
 
 Runs Code Golf tasks through the self-hosted thin bridge proxy in Docker
 (the only mode).  Three agent paths:
