@@ -2,14 +2,14 @@ Code Golf Benchmark 2.2.0
 =========================
 
 Third-party components and data attribution.
+The MIT license in LICENSE applies to original GolfBench code.
 
 Start_test/common.py
 --------------------
 ARC-GEN shared utility functions (all_pixels / apply_gravity / bounce /
 choice / connected / conway_sprite / ...), Copyright 2025 Google LLC,
 licensed under the Apache License, Version 2.0 (see the file's own
-header).  The repository's overall license (MIT, see pyproject.toml)
-does not cover this file; the Apache-2.0 header terms apply to it.
+header).
 
 Task generators (Start_test/generator and Start_test/extra/generator)
 ------------------------------------------------------------------

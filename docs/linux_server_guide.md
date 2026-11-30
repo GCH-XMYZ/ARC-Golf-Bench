@@ -16,16 +16,20 @@ For an existing working installation, see [the 2.2.0 upgrade checklist](release_
 
 ## 2. Deployment steps (one-off)
 
+The public checkout includes the task manifests, generators, and SHA-256 checksums. Follow the [data preparation steps](../README.en.md#prepare-the-data) to download the competition archive from Kaggle and extract it outside the checkout. Replace `REPOSITORY_URL` with the GolfBench repository URL. If the archive extracts to a nested directory, adjust `--source` to point to the directory that directly contains the original `taskNNN.json` files.
+
 ```bash
-# 0) Code + task data (Start_test/tasks/ 96 task*.json, code_golf_selected.jsonl,
-#    Prompt.md all ship with the repository)
-git clone <repo>          # or pack up the whole directory (excluding runtime artifacts such as .prompts/, cgbench_outputs/)
-#    Release tarball instead of git:  tar -xzf code-golf-benchmark-2.2.0-src.tar.gz && cd code-golf-benchmark-2.2.0
+# 0) Clone the source and enter the checkout
+git clone REPOSITORY_URL golfbench
+cd golfbench
 
 # 1) Host-side dependencies
 pip install -r requirements.txt
 
-# 2) Build the image (claude-code@2.1.250 / codex@0.150.1 / minimal-agent, versions
+# 2) Import the extracted Kaggle task files
+python -m tools.install_task_data --source ../golfbench-data --original-numbering
+
+# 3) Build the image (claude-code@2.1.250 / codex@0.150.1 / minimal-agent, versions
 #    pinned in Dockerfile.agent)
 #    Server / restricted network: just run the one-shot script in the repository —
 #    it probes reachable registries for the base image (bypassing the dead mirror
@@ -33,15 +37,17 @@ pip install -r requirements.txt
 #    the equivalent manual commands are in the next section:
 ./docker-build-on-server.sh            # or ./docker-build-on-server.sh my-tag:v1
 
-# 3) Development self-check (no model calls or Docker; loopback HTTP required)
+# 4) Development self-check (no model calls or Docker; loopback HTTP required)
 python -m unittest discover -s tests -p 'test_*.py' -v
 
-# 4) API key — never write it into the repository/scripts (or pass --api-key per command)
+# 5) API key — never write it into the repository/scripts (or pass --api-key per command)
 export CG_API_KEY=sk-xxx
 
-# 5) Smoke test: first run 1 task × the target combination (§3), confirm connectivity /
+# 6) Smoke test: first run 1 task × the target combination (§3), confirm connectivity /
 #    quota / curve, then scale out
 ```
+
+On a successful import the tool prints `Verified 120 task files`. It checks both datasets before copying the files. The 96 `base` files go into `Start_test/tasks/` and the 24 `extra` files go into `Start_test/extra/tasks/`. For a complete local copy of the 2.2.0 task data, see the [local import instructions](task_data.md).
 
 **Manual build behind a China-side network** (equivalent to the commands `docker-build-on-server.sh` runs internally; every image-source parameter in the Dockerfile can be overridden, see the header comment of Dockerfile.agent; use aliyun or tuna for apt/pip and npmmirror for node/npm):
 
@@ -115,7 +121,7 @@ API requests are FIFO only inside each experiment/trial; different experiments c
 
 ## 6. Windows/macOS dev machine ⇄ Linux server
 
-- Code and data can simply be synced as-is: container paths are always POSIX and there are no platform-specific paths on the host side (`MSYS_NO_PATHCONV` only prevents path rewriting in Windows git-bash); `requirements.txt` is one and the same file.
+- The same source checkout and `requirements.txt` work on both hosts. Prepare the task data in each checkout using §2. Container paths are POSIX (`MSYS_NO_PATHCONV` prevents path rewriting in Windows Git Bash).
 - Docker Desktop's resource allocation (as reflected by `docker info`) also feeds the convergence formula in §4, behaving the same as on Linux; plan K and the number of concurrent processes on the server using the spec table.
 - Reusing the image across machines: build on the dev machine → `docker save` → `docker load` on the server (avoiding the server's npm network dependency).
 - Summary/log timestamps are the local time of the machine that ran them: compare across machines in the running machine's time; the evaluation chunks (scheduled so that a batch does not drift across days) are timed in the server's time zone.
