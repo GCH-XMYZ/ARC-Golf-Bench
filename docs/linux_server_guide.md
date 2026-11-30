@@ -16,7 +16,7 @@ For an existing working installation, see [the 2.2.0 upgrade checklist](release_
 
 ## 2. Deployment steps (one-off)
 
-The public checkout includes the task manifests, generators, and SHA-256 checksums. Follow the [data preparation steps](../README.en.md#prepare-the-data) to download the competition archive from Kaggle and extract it outside the checkout. Replace `REPOSITORY_URL` with the GolfBench repository URL. If the archive extracts to a nested directory, adjust `--source` to point to the directory that directly contains the original `taskNNN.json` files.
+The public checkout includes the task manifests, generators, and SHA-256 checksums. Follow the [data preparation steps](../README.md#prepare-the-data) to download the competition archive from Kaggle and extract it outside the checkout. Replace `REPOSITORY_URL` with the GolfBench repository URL. If the archive extracts to a nested directory, adjust `--source` to point to the directory that directly contains the original `taskNNN.json` files.
 
 ```bash
 # 0) Clone the source and enter the checkout
